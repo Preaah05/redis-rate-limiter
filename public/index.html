@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Rate Limiter Demo</title>
+  <style>
+    body { font-family: Arial, sans-serif; text-align: center; margin-top: 50px; }
+    button { padding: 10px 20px; font-size: 16px; margin: 5px; }
+    #result { margin-top: 20px; font-size: 18px; }
+    #counter { margin-top: 10px; font-size: 16px; color: gray; }
+  </style>
+</head>
+<body>
+  <h1>Redis Rate Limiter Demo</h1>
+
+  <label for="userSelect">Choose user:</label>
+  <select id="userSelect">
+    <option value="demo-user-123">Free User (demo-user-123)</option>
+    <option value="premium-user-456">Premium User (premium-user-456)</option>
+  </select>
+
+  <br><br>
+  <button id="sendRequest">Send Request</button>
+  <div id="result"></div>
+  <div id="counter">Requests made: 0</div>
+
+  <script>
+    let requestCount = 0;
+
+    document.getElementById('sendRequest').addEventListener('click', async () => {
+      requestCount++;
+      document.getElementById('counter').innerText = `Requests made: ${requestCount}`;
+
+      const selectedUser = document.getElementById('userSelect').value;
+
+      try {
+        const response = await fetch('http://localhost:3000/api', {
+          method: 'GET',
+          headers: { 'x-api-key': selectedUser } // ✅ send selected API key
+        });
+
+        const data = await response.json();
+
+        if (data.allowed) {
+          document.getElementById('result').innerText = "✅ Allowed: " + data.message;
+          document.getElementById('result').style.color = "green";
+        } else {
+          document.getElementById('result').innerText = "❌ Blocked: " + data.message;
+          document.getElementById('result').style.color = "red";
+        }
+      } catch (err) {
+        document.getElementById('result').innerText = "⚠️ Error connecting to backend.";
+        document.getElementById('result').style.color = "orange";
+      }
+    });
+  </script>
+</body>
+</html>
